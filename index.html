@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas! 🎄 A gift for you</title>
+<meta name="description" content="Santa left a gift for you. Tap to open it! 🎁">
+<meta property="og:title" content="Merry Christmas! 🎄 A gift for you">
+<meta property="og:description" content="Santa left a gift for you. Tap to open it! 🎁">
+<meta name="theme-color" content="#0b1a3a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#d7263d;--red-dark:#9e1b2c;--green:#1f7a4d;--gold:#f5c542;--ink:#2f2a24}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:'Poppins',system-ui,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% 0%,#24407a 0%,#0f2350 45%,#071433 100%);
+    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  #stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;overflow:clip}
+  html,body{overflow:clip}
+  #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s infinite ease-in-out}
+  @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+  .moon{position:absolute;top:6%;right:8%;width:clamp(54px,13vw,96px);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fffbe6,#f3e3a8);box-shadow:0 0 50px 14px rgba(255,240,180,.3)}
+  .ground{position:absolute;left:-10%;right:-10%;bottom:-6vh;height:24vh;background:linear-gradient(#f4f9ff,#dfe9f7);
+    border-radius:50% 50% 0 0/40% 40% 0 0;z-index:2}
+  .tree{position:absolute;bottom:14vh;font-size:clamp(40px,10vw,80px);z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+  .tree.t1{left:30%;bottom:16.5vh;font-size:clamp(26px,6vw,48px);opacity:.8}
+  .tree.t2{right:-2%;font-size:clamp(56px,14vw,110px)}
+
+  /* ===== Flying sleigh ===== */
+  #sleigh{position:absolute;top:9%;left:0;width:clamp(230px,64vw,460px);z-index:4;
+    animation:fly 12s linear .8s infinite;transform:translate(-110%,12vh)}
+  #sleigh svg{width:100%;height:auto;display:block;animation:bob 1.2s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+  @keyframes fly{0%{transform:translate(-105%,14vh) rotate(-3deg)}65%{transform:translate(100vw,-1vh) rotate(-7deg)}100%{transform:translate(100vw,-1vh) rotate(-7deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .legF{animation:legF .45s ease-in-out infinite alternate;transform-origin:56px 38px;transform-box:view-box}
+  .legB{animation:legB .45s ease-in-out infinite alternate;transform-origin:26px 38px;transform-box:view-box}
+  @keyframes legF{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+  @keyframes legB{from{transform:rotate(16deg)}to{transform:rotate(-14deg)}}
+  .spark{position:absolute;z-index:4;width:6px;height:6px;border-radius:50%;background:#fff6c4;box-shadow:0 0 8px 2px #ffd966;pointer-events:none}
+
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;z-index:10;transition:opacity .9s ease}
+  .hidden{opacity:0;pointer-events:none}
+
+  /* ===== Intro ===== */
+  #intro .merry{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(64px,17vw,150px);line-height:1;
+    text-shadow:0 0 18px rgba(255,215,120,.7),0 4px 0 var(--red-dark);opacity:0;transform:scale(.6);
+    animation:pop 1.4s .3s forwards cubic-bezier(.2,1.4,.4,1)}
+  #intro .merry span{display:block}
+  #intro .from{margin-top:16px;font-size:clamp(18px,4.6vw,28px);letter-spacing:.06em;opacity:0;animation:fadeUp 1s 1.6s forwards}
+  #intro .from b{font-family:'Great Vibes',cursive;font-weight:400;font-size:1.9em;color:var(--gold);margin-left:6px}
+  #intro .tapnext{position:absolute;bottom:calc(30vh + env(safe-area-inset-bottom));font-size:14px;opacity:0;animation:fadeUp 1s 3s forwards}
+  @keyframes pop{to{opacity:1;transform:scale(1)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ===== Santa ===== */
+  #santa{position:absolute;bottom:12vh;left:-45%;width:clamp(105px,29vw,175px);z-index:12;transition:left 2.4s cubic-bezier(.3,.8,.4,1)}
+  #santa.in{left:max(1%,calc(50% - 290px))}
+  #santa svg{width:100%;height:auto;display:block;overflow:visible}
+  #santa .walker{animation:walk .5s ease-in-out infinite}
+  #santa.in .walker{animation:idle 2.4s ease-in-out infinite 2.4s}
+  @keyframes walk{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+  @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  #armR{transform-origin:138px 134px;transform-box:view-box;animation:wave .55s ease-in-out infinite alternate}
+  @keyframes wave{from{transform:rotate(-18deg)}to{transform:rotate(14deg)}}
+  #mouth{transform-origin:100px 114px;transform-box:view-box;transform:scaleY(.4)}
+  #santa.talk #mouth{animation:talk .22s ease-in-out infinite alternate}
+  @keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.6)}}
+
+  .bubble{position:absolute;bottom:100%;left:30%;white-space:nowrap;background:#fff;color:var(--red);
+    font-weight:600;font-size:clamp(14px,4vw,20px);padding:8px 14px;border-radius:16px;margin-bottom:6px;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);transform:scale(0);transform-origin:bottom left;transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+  .bubble::after{content:"";position:absolute;left:16px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+  .bubble.show{transform:scale(1)}
+
+  /* ===== Cat ===== */
+  #cat{position:absolute;bottom:12.5vh;right:5%;width:clamp(72px,20vw,115px);z-index:12;cursor:pointer}
+  #cat svg{width:100%;height:auto;display:block}
+  #cat .bubble{left:auto;right:30%;transform-origin:bottom right}
+  #cat .bubble::after{left:auto;right:16px}
+  #tail{transform-origin:92px 132px;transform-box:view-box;animation:swish 1.6s ease-in-out infinite alternate}
+  @keyframes swish{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+  .catEyes{transform-origin:64px 62px;transform-box:view-box;animation:blink 4s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
+  /* ===== 3D isometric gift ===== */
+  #santaScene{justify-content:flex-end;padding-bottom:calc(19vh + env(safe-area-inset-bottom))}
+  #giftWrap{position:relative;z-index:11;cursor:pointer;transform:translateY(-120vh);display:flex;flex-direction:column;align-items:center}
+  #giftWrap.drop{animation:drop 1.1s forwards cubic-bezier(.5,0,.6,1)}
+  @keyframes drop{0%{transform:translateY(-120vh)}70%{transform:translateY(0)}82%{transform:translateY(-28px)}100%{transform:translateY(0)}}
+  .wig.on{animation:wiggle 2.2s infinite}
+  @keyframes wiggle{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}85%{transform:rotate(-4deg)}90%{transform:rotate(3deg)}}
+  .floaty{animation:float 2.6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  .g3d{--s:clamp(84px,23vw,135px);--h:calc(var(--s)*.8);--l:calc(var(--s)*.26);--ls:calc(var(--s)*1.1);
+    position:relative;width:calc(var(--s)*1.6);height:calc(var(--s)*1.85)}
+  .iso{position:absolute;left:50%;top:62%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-30deg) rotateY(-45deg)}
+  .face{position:absolute;backface-visibility:visible}
+  .bx{width:var(--s);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--s)/-2);
+    background:linear-gradient(90deg,transparent 41%,#e9b72c 41%,#ffe07a 50%,#e9b72c 59%,transparent 59%),var(--c)}
+  .bx.front{--c:linear-gradient(#e2344b,#c21f35);transform:translateZ(calc(var(--s)/2))}
+  .bx.right{--c:linear-gradient(#b82237,#8f1527);transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+  .bx.back{--c:#8a1526;transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+  .bx.left{--c:#a91d31;transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+  .floor{width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);background:#4d0c15;
+    transform:rotateX(90deg) translateZ(calc(var(--h)/-2));transition:background .6s}
+  .open .floor{background:radial-gradient(circle,#fffbe0,#ffd966 45%,#c2701e)}
+  .lidWrap{position:absolute;left:0;top:0;transform-style:preserve-3d;
+    transform:translateY(calc(var(--h)/-2 - var(--l)/2 + 2px));transition:transform 1.2s cubic-bezier(.3,1.2,.5,1)}
+  .open .lidWrap{transform:translateY(calc(var(--h)/-2 - var(--s)*2.2)) translateX(calc(var(--s)*.5)) rotateY(220deg) rotateZ(25deg)}
+  .ld{width:var(--ls);height:var(--l);margin:calc(var(--l)/-2) 0 0 calc(var(--ls)/-2);
+    background:linear-gradient(90deg,transparent 42%,#e9b72c 42%,#ffe07a 50%,#e9b72c 58%,transparent 58%),var(--c);transition:opacity .4s .7s}
+  .ld.front{--c:linear-gradient(#ef4a5e,#d42c43);transform:translateZ(calc(var(--ls)/2))}
+  .ld.right{--c:linear-gradient(#c6283d,#a01a2d);transform:rotateY(90deg) translateZ(calc(var(--ls)/2))}
+  .ld.back{--c:#9c1a2c;transform:rotateY(180deg) translateZ(calc(var(--ls)/2))}
+  .ld.left{--c:#b4203a;transform:rotateY(-90deg) translateZ(calc(var(--ls)/2))}
+  .ld.top{width:var(--ls);height:var(--ls);margin:calc(var(--ls)/-2) 0 0 calc(var(--ls)/-2);
+    background:linear-gradient(90deg,transparent 42%,#f0c23a 42%,#ffe58a 50%,#f0c23a 58%,transparent 58%),
+               linear-gradient(0deg,transparent 42%,#f0c23a 42%,#ffe58a 50%,#f0c23a 58%,transparent 58%),
+               radial-gradient(circle at 30% 30%,#ff6b7d,#e23a50);
+    transform:rotateX(90deg) translateZ(calc(var(--l)/2))}
+  .bow3d{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:translateY(calc(var(--l)/-2)) rotateY(45deg) rotateX(30deg);transition:opacity .4s .7s}
+  .bow3d svg{position:absolute;width:calc(var(--s)*.85);margin-left:calc(var(--s)*-.425);margin-top:calc(var(--s)*-.42)}
+  .open .ld,.open .bow3d{opacity:0}
+  .gshadow{position:absolute;left:50%;bottom:2%;width:calc(var(--s)*1.5);height:calc(var(--s)*.3);transform:translateX(-50%);
+    background:radial-gradient(ellipse,rgba(0,0,0,.35),transparent 70%);animation:shadow 2.6s ease-in-out infinite}
+  @keyframes shadow{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(.85)}}
+  .rays{position:absolute;left:50%;top:40%;width:calc(var(--s)*3.6);aspect-ratio:1;transform:translate(-50%,-50%) scale(0);
+    background:repeating-conic-gradient(rgba(255,230,140,.55) 0 8deg,transparent 8deg 24deg);border-radius:50%;
+    -webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);
+    transition:transform 1s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+  .open .rays{transform:translate(-50%,-50%) scale(1);animation:spin 8s linear infinite}
+  @keyframes spin{to{rotate:360deg}}
+  .twk{position:absolute;color:#ffe58a;font-size:16px;animation:twinkle 1.6s infinite;text-shadow:0 0 8px #ffd966}
+
+  .hint{margin-bottom:4px;font-weight:600;font-size:clamp(14px,4vw,19px);background:var(--green);color:#fff;white-space:nowrap;
+    border:2px solid var(--gold);padding:9px 18px;border-radius:40px;box-shadow:0 6px 16px rgba(0,0,0,.3);opacity:0;transition:opacity .6s}
+  .hint.show{opacity:1;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+  /* ===== Envelope + letter ===== */
+  #mailScene{z-index:20;background:rgba(4,10,30,.5)}
+  #mail{--envW:min(76vw,300px);--envH:calc(var(--envW)*.64);--lw:min(84vw,340px);
+    position:absolute;left:50%;top:48%;width:var(--envW);height:var(--envH);perspective:900px;cursor:pointer;
+    transform:translate(-50%,-50%) translateY(26vh) scale(.2);opacity:0;transition:transform 1.3s cubic-bezier(.2,1,.3,1),opacity .5s}
+  #mail.rise{transform:translate(-50%,-50%);opacity:1}
+  .env-back{position:absolute;inset:0;border-radius:6px;background:linear-gradient(#cdb88d,#bfa877);z-index:1;
+    box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .flapWrap{position:absolute;left:0;top:0;width:100%;height:60%;z-index:4;transform-origin:top center;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));transition:transform .7s ease-in-out}
+  .flap{width:100%;height:100%;clip-path:polygon(0 0,100% 0,52% 98%,48% 98%);background:linear-gradient(#efe2c4,#e0cda5);border-radius:6px 6px 0 0}
+  .env-front{position:absolute;inset:0;z-index:3;filter:drop-shadow(0 -1px 1.5px rgba(0,0,0,.18))}
+  .tri{position:absolute;inset:0;border-radius:6px}
+  .tri-l{clip-path:polygon(0 0,52% 56%,0 100%);background:linear-gradient(90deg,#e9d9b6,#e2d0aa)}
+  .tri-r{clip-path:polygon(100% 0,48% 56%,100% 100%);background:linear-gradient(270deg,#e9d9b6,#dfcca4)}
+  .tri-b{clip-path:polygon(0 100%,50% 46%,100% 100%);background:linear-gradient(#f4e9d2,#ecdfc2)}
+  .addr{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-family:'Caveat',cursive;font-weight:700;
+    color:#5b4630;font-size:clamp(20px,5.6vw,26px)}
+  .stampbox{position:absolute;right:7%;bottom:10%;width:13%;aspect-ratio:.8;background:#fff;border:2px dashed #c9b48a;
+    display:flex;align-items:center;justify-content:center;font-size:clamp(12px,3.4vw,18px);transform:rotate(6deg)}
+  .seal{position:absolute;left:50%;top:58%;z-index:5;width:calc(var(--envW)*.17);aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#e8485a,#a3142a 70%);
+    box-shadow:0 0 0 3px #b81a30,0 3px 6px rgba(0,0,0,.4),inset 0 -3px 5px rgba(0,0,0,.3);
+    display:flex;align-items:center;justify-content:center;font-family:'Great Vibes',cursive;color:#f7c9c9;
+    font-size:calc(var(--envW)*.1);transition:transform .5s cubic-bezier(.5,-0.5,.6,1),opacity .4s}
+  .envTap{position:absolute;left:0;right:0;top:calc(100% + 18px);font-size:14px;text-align:center;opacity:.9;animation:pulse 1.6s infinite}
+
+  .letterClip{position:absolute;left:50%;width:100vw;margin-left:-50vw;bottom:2px;height:calc(50% + 50vh);
+    overflow:hidden;z-index:2;pointer-events:none}
+  .letter{position:absolute;left:50%;top:calc(100% - var(--envH)/2);width:var(--lw);max-height:80vh;max-height:80dvh;overflow-y:auto;
+    transform-origin:center center;transform:translate(-50%,calc(-50% + var(--envH)*.08)) scale(var(--k,.8),calc(var(--k,.8)*.3));
+    transition:transform 1s cubic-bezier(.3,.9,.3,1);pointer-events:auto;
+    color:var(--ink);text-align:left;padding:22px 22px 16px;border-radius:3px;
+    background:
+      linear-gradient(180deg,transparent 33.1%,rgba(0,0,0,.05) 33.3%,rgba(255,255,255,.7) 33.6%,transparent 34.2%,
+                              transparent 66.3%,rgba(0,0,0,.05) 66.5%,rgba(255,255,255,.7) 66.8%,transparent 67.4%),
+      radial-gradient(circle at 15% 10%,rgba(255,255,255,.9),transparent 40%),
+      linear-gradient(135deg,#fffdf6,#f7f0e1);
+    box-shadow:0 1px 2px rgba(0,0,0,.15),0 18px 40px rgba(0,0,0,.4)}
+  #mail.slid .letter{transform:translate(-50%,calc(-50% - var(--envH)*.62)) scale(var(--k,.8),calc(var(--k,.8)*.3))}
+  #mail.free .letterClip{overflow:visible}
+  #mail.free .letter{transform:translate(-50%,-50%) rotate(-1deg) scale(1);transition:transform 1.3s cubic-bezier(.2,1,.3,1)}
+  .foldface{position:absolute;inset:0;background:linear-gradient(135deg,#fffdf6,#efe6d2);transition:opacity .6s .5s;pointer-events:none}
+  #mail.free .foldface{opacity:0}
+  .holly{position:absolute;top:10px;right:10px;width:46px}
+  .letter h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(28px,7.6vw,36px);color:var(--red);line-height:1.1;margin:0 40px 6px 0}
+  .letter p{font-family:'Caveat',cursive;font-weight:500;font-size:clamp(17px,4.6vw,20px);line-height:1.28;margin-bottom:8px}
+  .letter .big{font-weight:700;color:var(--green);font-size:clamp(19px,5vw,22px)}
+  .letter .yr{font-weight:700;color:var(--red)}
+  .letter .sign{font-family:'Great Vibes',cursive;font-size:clamp(26px,7vw,32px);color:var(--red);text-align:right;margin:2px 4px 0 0}
+  .env-back,.env-front,.flapWrap,.seal{transition:transform 1s ease-in,opacity .8s}
+  #mail.open .seal{transform:translate(-50%,-50%) scale(0) rotate(90deg);opacity:0}
+  #mail.open .flapWrap{transform:rotateX(180deg)}
+  #mail.flapback .flapWrap{z-index:0}
+  #mail.away .env-back,#mail.away .env-front{transform:translateY(80vh);opacity:0}
+  #mail.away .flapWrap{transform:translateY(80vh) rotateX(180deg);opacity:0}
+  #mail.open .envTap,#mail.away .envTap{display:none}
+
+  .replay{position:absolute;bottom:calc(3vh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    background:var(--red);color:#fff;border:0;font:600 14px 'Poppins',sans-serif;padding:9px 20px;border-radius:30px;
+    box-shadow:0 6px 16px rgba(0,0,0,.3);cursor:pointer;opacity:0;transition:opacity .6s;pointer-events:none;z-index:30}
+  .replay.show{opacity:1;pointer-events:auto}
+  .confetti{position:fixed;width:9px;height:13px;z-index:40;pointer-events:none;border-radius:2px}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.2s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8303f"/><stop offset="1" stop-color="#a8152a"/></linearGradient>
+    <radialGradient id="skin" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#ffdcc4"/><stop offset="1" stop-color="#f0b08c"/></radialGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient>
+    <symbol id="deer" viewBox="0 -14 92 76">
+      <g class="legB"><path d="M24 38 L12 53 M31 40 L21 57" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/></g>
+      <g class="legF"><path d="M53 38 L69 49 M58 40 L73 55" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/></g>
+      <ellipse cx="15" cy="29" rx="5" ry="3.5" fill="#f3e2c8"/>
+      <ellipse cx="40" cy="33" rx="25" ry="11" fill="#9a6233"/>
+      <ellipse cx="42" cy="39" rx="15" ry="4.5" fill="#d9b48a"/>
+      <path d="M53 28 L63 11 L72 15 L62 37 Z" fill="#9a6233"/>
+      <path d="M56 25 L67 30" stroke="#d7263d" stroke-width="4"/>
+      <circle cx="62" cy="32" r="2.6" fill="#f5c542"/>
+      <ellipse cx="72" cy="12" rx="9" ry="6.5" fill="#9a6233"/>
+      <ellipse cx="80" cy="15" rx="6" ry="4.5" fill="#a96c3a"/>
+      <circle cx="85" cy="14.5" r="2.4" fill="#2b1a10"/>
+      <circle cx="73" cy="10" r="1.4" fill="#111"/>
+      <ellipse cx="65" cy="7" rx="4.5" ry="2" fill="#7a4a24" transform="rotate(-30 65 7)"/>
+      <path d="M69 6 L64 -7 M66 -2 L59 -5 M65 -4 L67 -12 M73 5 L75 -8 M74 -3 L81 -7 M75 -5 L72 -12" stroke="#5b3b1c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+  <div class="moon"></div>
+  <div id="stars"></div>
+
+  <!-- Flying sleigh + reindeer -->
+  <div id="sleigh" aria-hidden="true">
+    <svg viewBox="0 0 470 125">
+      <path d="M120 70 Q200 62 300 60 Q360 58 420 55" stroke="#f5c542" stroke-width="2" fill="none"/>
+      <use href="#deer" x="150" y="38" width="92" height="76"/>
+      <use href="#deer" x="252" y="34" width="92" height="76"/>
+      <use href="#deer" x="354" y="30" width="92" height="76"/>
+      <circle cx="439" cy="58.5" r="6" fill="#ff3b3b" opacity=".35"/>
+      <circle cx="439" cy="58.5" r="2.8" fill="#ff2a2a"/>
+      <!-- sack -->
+      <path d="M14 72 Q2 40 30 32 Q54 34 48 72 Z" fill="#8b5a2b"/>
+      <rect x="20" y="24" width="12" height="12" fill="#2f9e5c" transform="rotate(-12 26 30)"/>
+      <rect x="32" y="22" width="11" height="11" fill="#f5c542" transform="rotate(10 37 27)"/>
+      <!-- Santa in sleigh -->
+      <path d="M78 60 Q98 62 116 68" stroke="#c8102e" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <circle cx="116" cy="68" r="4.5" fill="#222"/>
+      <circle cx="70" cy="62" r="17" fill="#d7263d"/>
+      <circle cx="74" cy="40" r="11" fill="#f6c9a8"/>
+      <path d="M64 42 Q66 62 75 64 Q86 62 86 42 Q75 49 64 42 Z" fill="#fff"/>
+      <circle cx="80" cy="41" r="2.6" fill="#ee9b84"/>
+      <path d="M63 36 Q68 18 86 24 Q96 30 98 40 L90 38 Z" fill="#d7263d"/>
+      <rect x="62" y="31" width="25" height="6" rx="3" fill="#fff"/>
+      <circle cx="98" cy="41" r="3.5" fill="#fff"/>
+      <!-- sleigh body -->
+      <path d="M8 70 L104 70 Q122 70 126 52 Q130 40 142 43 Q133 48 133 60 Q129 97 99 97 L24 97 Q8 97 8 81 Z" fill="#c8102e"/>
+      <path d="M10 77 L112 77" stroke="#f5c542" stroke-width="3"/>
+      <path d="M30 97 L30 110 M92 97 L92 110" stroke="#f5c542" stroke-width="3"/>
+      <path d="M2 110 L118 110 Q138 110 136 94" stroke="#f5c542" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <canvas id="snow"></canvas>
+  <div class="ground"></div>
+  <div class="tree t1">🎄</div><div class="tree t2">🎄</div>
+
+  <!-- Cat with Santa hat (always on the snow) -->
+  <div id="cat" role="button" aria-label="Christmas cat">
+    <div class="bubble" id="catBubble">Meow! 🎄</div>
+    <svg viewBox="0 0 130 150">
+      <g id="tail"><path d="M92 132 Q126 126 119 96 Q115 80 103 85" stroke="#e8933e" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <path d="M117 102 L123 98 M119 112 L125 110" stroke="#c9741f" stroke-width="3" stroke-linecap="round"/></g>
+      <path d="M34 142 Q24 92 64 84 Q104 92 94 142 Z" fill="#f2a24e"/>
+      <path d="M38 112 Q44 108 46 116 M90 112 Q84 108 82 116" stroke="#d27b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="64" cy="121" rx="17" ry="20" fill="#fde6c6"/>
+      <ellipse cx="50" cy="141" rx="10.5" ry="6.5" fill="#f7b465"/>
+      <ellipse cx="78" cy="141" rx="10.5" ry="6.5" fill="#f7b465"/>
+      <path d="M47 139 v4 M53 139 v4 M75 139 v4 M81 139 v4" stroke="#d98a3a" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M41 90 Q64 101 87 90" stroke="#d7263d" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="64" cy="98" r="5" fill="#f5c542" stroke="#c99a1b" stroke-width="1.2"/>
+      <path d="M36 52 L33 20 L58 39 Z" fill="#f2a24e"/><path d="M39 47 L37 28 L52 40 Z" fill="#f7b3b3"/>
+      <path d="M92 52 L95 20 L70 39 Z" fill="#f2a24e"/><path d="M89 47 L91 28 L76 40 Z" fill="#f7b3b3"/>
+      <ellipse cx="64" cy="62" rx="32" ry="27" fill="#f2a24e"/>
+      <path d="M33 62 L43 64 M33 69 L43 69 M95 62 L85 64 M95 69 L85 69" stroke="#d27b2a" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="64" cy="73" rx="12" ry="8" fill="#fde6c6"/>
+      <g class="catEyes"><ellipse cx="52" cy="61" rx="5" ry="7" fill="#2b2b2b"/><ellipse cx="76" cy="61" rx="5" ry="7" fill="#2b2b2b"/>
+        <circle cx="54" cy="58" r="2" fill="#fff"/><circle cx="78" cy="58" r="2" fill="#fff"/></g>
+      <circle cx="44" cy="70" r="4" fill="#f58f8f" opacity=".5"/><circle cx="84" cy="70" r="4" fill="#f58f8f" opacity=".5"/>
+      <path d="M60 69 L68 69 L64 74 Z" fill="#f08a9a"/>
+      <path d="M64 74 Q60 80 56 77 M64 74 Q68 80 72 77" stroke="#7a4a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M44 71 L18 67 M44 75 L18 78 M84 71 L110 67 M84 75 L110 78" stroke="#7a4a2a" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- Santa hat -->
+      <path d="M38 42 C 44 8, 86 0, 104 20 C 112 28, 116 40, 116 52 L 106 52 C 104 42, 98 36, 90 36 Z" fill="url(#suit)"/>
+      <rect x="32" y="33" width="66" height="13" rx="6.5" fill="url(#fur)" transform="rotate(-6 65 40)"/>
+      <circle cx="115" cy="55" r="7.5" fill="url(#fur)"/>
+    </svg>
+  </div>
+
+  <!-- Scene 1 -->
+  <section class="scene" id="intro">
+    <h1 class="merry"><span>Merry</span><span>Christmas</span></h1>
+    <p class="from">from <b>Zeph</b></p>
+    <p class="tapnext">✨ tap anywhere ✨</p>
+  </section>
+
+  <!-- Scene 2 -->
+  <section class="scene hidden" id="santaScene">
+    <div id="santa">
+      <div class="bubble" id="bubble">Ho ho ho!</div>
+      <div class="walker">
+      <svg viewBox="0 0 200 260" aria-label="Santa Claus">
+        <ellipse cx="100" cy="253" rx="62" ry="7" fill="rgba(0,0,0,.22)"/>
+        <!-- legs + boots -->
+        <rect x="63" y="200" width="28" height="38" fill="url(#suit)"/>
+        <rect x="109" y="200" width="28" height="38" fill="url(#suit)"/>
+        <path d="M60 236 h32 v15 h-40 q-7 0 -5 -7 q3 -8 13 -8z" fill="#1d1d1d"/>
+        <path d="M108 236 h32 q10 0 13 8 q2 7 -5 7 h-40z" fill="#1d1d1d"/>
+        <rect x="58" y="228" width="37" height="11" rx="5.5" fill="url(#fur)"/>
+        <rect x="105" y="228" width="37" height="11" rx="5.5" fill="url(#fur)"/>
+        <!-- left arm (hand on belly) -->
+        <path d="M64 134 Q40 158 50 184" stroke="#c81e33" stroke-width="22" stroke-linecap="round" fill="none"/>
+        <!-- coat -->
+        <path d="M52 206 Q44 142 72 124 Q100 112 128 124 Q156 142 148 206 Z" fill="url(#suit)"/>
+        <path d="M47 200 Q100 215 153 200 L154 215 Q100 231 46 215 Z" fill="url(#fur)"/>
+        <rect x="93" y="150" width="14" height="60" fill="url(#fur)"/>
+        <path d="M49 168 Q100 180 151 168 L151 183 Q100 195 49 183 Z" fill="#1f1f1f"/>
+        <rect x="86" y="170" width="28" height="20" rx="3" fill="#1f1f1f" stroke="#f5c542" stroke-width="4"/>
+        <ellipse cx="52" cy="186" rx="13" ry="7.5" fill="url(#fur)" transform="rotate(20 52 186)"/>
+        <circle cx="58" cy="194" r="10" fill="#1d1d1d"/>
+        <!-- waving right arm -->
+        <g id="armR">
+          <path d="M136 134 Q162 126 170 98" stroke="#c81e33" stroke-width="22" stroke-linecap="round" fill="none"/>
+          <ellipse cx="171" cy="93" rx="13" ry="7.5" fill="url(#fur)" transform="rotate(-72 171 93)"/>
+          <circle cx="173" cy="80" r="10.5" fill="#1d1d1d"/>
+          <circle cx="164" cy="79" r="4.5" fill="#1d1d1d"/>
+        </g>
+        <!-- head -->
+        <circle cx="70" cy="90" r="6.5" fill="#f0b08c"/>
+        <circle cx="130" cy="90" r="6.5" fill="#f0b08c"/>
+        <circle cx="100" cy="88" r="30" fill="url(#skin)"/>
+        <!-- beard -->
+        <g fill="url(#fur)">
+          <path d="M67 84 Q60 118 76 140 Q88 158 100 160 Q112 158 124 140 Q140 118 133 84 Q127 106 100 108 Q73 106 67 84 Z"/>
+          <circle cx="72" cy="122" r="10"/><circle cx="80" cy="138" r="10"/><circle cx="92" cy="150" r="10"/>
+          <circle cx="108" cy="150" r="10"/><circle cx="120" cy="138" r="10"/><circle cx="128" cy="122" r="10"/>
+          <circle cx="100" cy="155" r="9"/><circle cx="68" cy="106" r="8"/><circle cx="132" cy="106" r="8"/>
+        </g>
+        <path d="M84 132 Q90 138 96 134 M104 134 Q110 138 116 132 M92 146 Q100 150 108 146" stroke="#cfd8e3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <ellipse id="mouth" cx="100" cy="114" rx="6.5" ry="4" fill="#8a2230"/>
+        <path d="M100 105 Q90 97 78 103 Q71 108 74 114 Q86 117 100 110 Q114 117 126 114 Q129 108 122 103 Q110 97 100 105 Z" fill="#fff" stroke="#d9e0ea" stroke-width="1.2"/>
+        <ellipse cx="100" cy="100" rx="7" ry="5.8" fill="#ec947c"/>
+        <ellipse cx="98" cy="98" rx="2.2" ry="1.4" fill="#fff" opacity=".6"/>
+        <circle cx="82" cy="99" r="6" fill="#f08a8a" opacity=".5"/><circle cx="118" cy="99" r="6" fill="#f08a8a" opacity=".5"/>
+        <ellipse cx="89" cy="88" rx="3" ry="3.8" fill="#2b2b2b"/><ellipse cx="111" cy="88" rx="3" ry="3.8" fill="#2b2b2b"/>
+        <circle cx="90" cy="86.6" r="1.1" fill="#fff"/><circle cx="112" cy="86.6" r="1.1" fill="#fff"/>
+        <path d="M81 80 Q88 74 95 79 M105 79 Q112 74 119 80" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <!-- hat -->
+        <path d="M70 68 C 70 32, 114 20, 140 40 C 152 49, 159 63, 163 80 L 151 82 C 147 70, 141 63, 131 61 Z" fill="url(#suit)"/>
+        <rect x="64" y="59" width="72" height="17" rx="8.5" fill="url(#fur)"/>
+        <circle cx="162" cy="84" r="9.5" fill="url(#fur)"/>
+      </svg>
+      </div>
+    </div>
+
+    <div id="giftWrap" role="button" aria-label="Tap the gift to open it" tabindex="0">
+      <div class="hint" id="hint">🎁 Tap the gift to open</div>
+      <div class="wig" id="wig"><div class="floaty">
+        <div class="g3d" id="gift">
+          <div class="rays"></div>
+          <div class="gshadow"></div>
+          <span class="twk" style="left:2%;top:18%">✦</span>
+          <span class="twk" style="right:0;top:30%;animation-delay:.5s">✦</span>
+          <span class="twk" style="left:12%;bottom:12%;animation-delay:1s;font-size:11px">✦</span>
+          <span class="twk" style="right:10%;top:4%;animation-delay:.8s;font-size:12px">✦</span>
+          <div class="iso">
+            <div class="face floor"></div>
+            <div class="face bx back"></div><div class="face bx left"></div>
+            <div class="face bx front"></div><div class="face bx right"></div>
+            <div class="lidWrap">
+              <div class="face ld back"></div><div class="face ld left"></div>
+              <div class="face ld front"></div><div class="face ld right"></div>
+              <div class="face ld top"></div>
+              <div class="bow3d">
+                <svg viewBox="0 0 100 62">
+                  <path d="M50 50 C 28 18, 2 20, 10 43 C 15 55, 36 56, 50 50 Z" fill="#f5c542" stroke="#c9961a" stroke-width="2"/>
+                  <path d="M50 50 C 72 18, 98 20, 90 43 C 85 55, 64 56, 50 50 Z" fill="#f5c542" stroke="#c9961a" stroke-width="2"/>
+                  <path d="M46 48 C 32 30, 18 30, 18 42" stroke="#d9a520" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M54 48 C 68 30, 82 30, 82 42" stroke="#d9a520" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M44 52 L34 62 M56 52 L66 62" stroke="#e6b42a" stroke-width="7" stroke-linecap="round"/>
+                  <ellipse cx="50" cy="50" rx="9" ry="8" fill="#ffd95c" stroke="#c9961a" stroke-width="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- Scene 3: envelope + letter -->
+  <section class="scene hidden" id="mailScene">
+    <div id="mail" role="button" aria-label="Open the envelope">
+      <div class="env-back"></div>
+      <div class="letterClip">
+        <div class="letter" id="letter">
+          <svg class="holly" viewBox="0 0 60 44" aria-hidden="true">
+            <path d="M28 26 C 18 10, 6 18, 2 10 C 6 22, 0 26, 8 30 C 14 26, 18 34, 28 26 Z" fill="#2f8a52"/>
+            <path d="M32 26 C 42 10, 54 18, 58 10 C 54 22, 60 26, 52 30 C 46 26, 42 34, 32 26 Z" fill="#257446"/>
+            <circle cx="26" cy="28" r="5" fill="#d7263d"/><circle cx="34" cy="28" r="5" fill="#c41f34"/><circle cx="30" cy="20" r="5" fill="#e33a50"/>
+          </svg>
+          <h2>Dear <span class="friendName" data-fallback="friend">friend</span>,</h2>
+          <p>I searched everywhere for the perfect gift to put in that box… then I realised I already had it.</p>
+          <p class="big">The best gift is you, and all the good times God blessed us with in <span class="yr">2026</span>. 🎄</p>
+          <p>Through every up and down this year, God was with us — guiding us, protecting us and carrying us through. Every good moment was a gift from Him.</p>
+          <p>Thank you for being you. Here's to many more Christmases and many more years together.</p>
+          <p>May God bless you and your family. Merry Christmas! ✨</p>
+          <p class="sign">— Zeph</p>
+          <div class="foldface"></div>
+        </div>
+      </div>
+      <div class="env-front">
+        <div class="tri tri-l"></div><div class="tri tri-r"></div><div class="tri tri-b"></div>
+        <div class="addr">To: <span class="friendName" data-fallback="You">You</span></div>
+        <div class="stampbox">🎄</div>
+      </div>
+      <div class="flapWrap"><div class="flap"></div></div>
+      <div class="seal">Z</div>
+      <div class="envTap">✉️ tap to open</div>
+    </div>
+    <button class="replay" id="replay">↻ Watch again</button>
+  </section>
+</div>
+
+<script>
+/* ===== Friend's name =====
+   Put the name in the link:  .../?to=Alex
+   or type it here so it's always used: */
+const DEFAULT_NAME = "";
+const params = new URLSearchParams(location.search);
+const friend = (params.get("to") || DEFAULT_NAME).trim().slice(0, 40);
+if (friend) {
+  document.querySelectorAll(".friendName").forEach(el => el.textContent = friend);
+  document.title = `Merry Christmas, ${friend}! 🎄`;
+}
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* stars */
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement("div"); s.className = "star";
+  const sz = Math.random() * 2 + 1;
+  Object.assign(s.style, { left: Math.random() * 100 + "%", top: Math.random() * 62 + "%", width: sz + "px", height: sz + "px", animationDelay: Math.random() * 3 + "s" });
+  $("stars").appendChild(s);
+}
+
+/* snow */
+const cv = $("snow"), cx = cv.getContext("2d");
+let W, H, flakes = [];
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round(Math.min(160, W * H / 7000));
+  flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.6 + .8, s: Math.random() * .8 + .4, d: Math.random() * 6.28 }));
+  const mail = $("mail"), L = $("letter");
+  mail.style.setProperty("--k", (mail.offsetWidth * 0.86 / L.offsetWidth).toFixed(3));
+}
+function snow() {
+  cx.clearRect(0, 0, W, H); cx.fillStyle = "rgba(255,255,255,.9)"; cx.beginPath();
+  for (const f of flakes) {
+    f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .5;
+    if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+    cx.moveTo(f.x, f.y); cx.arc(f.x, f.y, f.r, 0, 6.28);
+  }
+  cx.fill(); requestAnimationFrame(snow);
+}
+addEventListener("resize", resize); resize(); snow();
+
+/* sparkle trail behind the sleigh */
+setInterval(() => {
+  const r = $("sleigh").getBoundingClientRect();
+  if (r.right < 0 || r.left > innerWidth) return;
+  const sp = document.createElement("div"); sp.className = "spark";
+  sp.style.left = (r.left + r.width * 0.04) + "px"; sp.style.top = (r.top + r.height * (0.75 + Math.random() * .15)) + "px";
+  $("stage").appendChild(sp);
+  sp.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${-20 - Math.random() * 30}px, ${20 + Math.random() * 30}px) scale(0)`, opacity: 0 }],
+    { duration: 1200, easing: "ease-out" }).onfinish = () => sp.remove();
+}, 70);
+
+/* jingle */
+function jingle() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const E = 659.25, G = 783.99, C = 523.25, D = 587.33, b = .22;
+    const notes = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4]];
+    let t = ac.currentTime + .05;
+    for (const [f, len] of notes) {
+      [1, 2.01].forEach((m, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = i ? "sine" : "triangle"; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? .05 : .18, t + .01);
+        g.gain.exponentialRampToValueAtTime(.0001, t + len * b + .35);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len * b + .4);
+      });
+      t += len * b;
+    }
+  } catch (e) {}
+}
+
+/* confetti */
+function confetti(x, y, n = 70) {
+  const colors = ["#d7263d", "#f5c542", "#1f7a4d", "#fff", "#6ec1ff"];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div"); c.className = "confetti";
+    c.style.background = colors[i % colors.length]; c.style.left = x + "px"; c.style.top = y + "px";
+    document.body.appendChild(c);
+    const a = Math.random() * 6.28, v = 120 + Math.random() * 260;
+    c.animate([
+      { transform: "translate(0,0) rotate(0)", opacity: 1 },
+      { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v - 120}px) rotate(${Math.random() * 720}deg)`, opacity: 1, offset: .6 },
+      { transform: `translate(${Math.cos(a) * v * 1.2}px, ${Math.sin(a) * v + 300}px) rotate(${Math.random() * 1080}deg)`, opacity: 0 }
+    ], { duration: 2200 + Math.random() * 900, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => c.remove();
+  }
+}
+
+/* cat */
+let catTimer;
+function meow(text = "Meow! 🎄") {
+  $("catBubble").textContent = text; $("catBubble").classList.add("show");
+  clearTimeout(catTimer); catTimer = setTimeout(() => $("catBubble").classList.remove("show"), 1800);
+}
+$("cat").addEventListener("click", e => { e.stopPropagation(); meow(); });
+
+/* ===== Story ===== */
+let step = 0;
+async function say(text, ms) {
+  const b = $("bubble"); b.textContent = text; b.classList.add("show"); $("santa").classList.add("talk");
+  await sleep(ms); $("santa").classList.remove("talk");
+}
+async function toSanta() {
+  if (step !== 0) return; step = 1;
+  $("intro").classList.add("hidden");
+  await sleep(400);
+  $("santaScene").classList.remove("hidden");
+  $("santa").classList.add("in");
+  await sleep(2400);
+  await say("Ho ho ho!", 1400);
+  await say("A gift for you!", 900);
+  $("giftWrap").classList.add("drop");
+  await sleep(1150);
+  $("bubble").classList.remove("show");
+  $("wig").classList.add("on");
+  $("hint").classList.add("show");
+  setTimeout(() => meow("Open it! 🎁"), 900);
+  step = 2;
+}
+
+async function openGift() {
+  if (step !== 2) return; step = 3;
+  jingle();
+  $("hint").classList.remove("show"); $("hint").style.opacity = 0;
+  $("wig").classList.remove("on");
+  $("gift").classList.add("open");
+  say("Merry Christmas!", 1200);
+  meow("Meow! 🎄");
+  const r = $("gift").getBoundingClientRect();
+  confetti(r.left + r.width / 2, r.top + r.height * .4);
+  await sleep(1100);
+  $("mailScene").classList.remove("hidden");
+  await sleep(50);
+  $("mail").classList.add("rise");
+  $("giftWrap").style.transition = "opacity .8s"; $("giftWrap").style.opacity = 0;
+  $("bubble").classList.remove("show");
+  await sleep(1300);
+  step = 4;
+  setTimeout(openEnvelope, 2200); // opens by itself if not tapped
+}
+
+async function openEnvelope() {
+  if (step !== 4) return; step = 5;
+  const m = $("mail");
+  m.classList.add("open");
+  await sleep(380); m.classList.add("flapback");
+  await sleep(450); m.classList.add("slid");
+  await sleep(1050); m.classList.add("away", "free");
+  await sleep(700);
+  const r = $("letter").getBoundingClientRect();
+  confetti(r.left + r.width / 2, r.top + 30, 50);
+  setTimeout(() => $("replay").classList.add("show"), 2200);
+}
+
+$("intro").addEventListener("click", toSanta);
+setTimeout(toSanta, 4800);
+$("giftWrap").addEventListener("click", openGift);
+$("giftWrap").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") openGift(); });
+$("mail").addEventListener("click", openEnvelope);
+$("replay").addEventListener("click", () => location.reload());
+</script>
+</body>
+</html>
